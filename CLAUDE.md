@@ -168,3 +168,10 @@ Append one entry per completed task or section: date, what was done, test status
 - Decisions by Mariya: keep `schemas.ts` as one file (270 lines, plan names one file); commit Next's generated `AGENTS.md`. Remote `origin` set to github.com/mariya-kindrat/interview_killer (not pushed).
 - Open: `cn` npm dependency from Task 1 (investigate next); optional: closure reference answer could state the definition first for Phase 3 feedback.
 - Next: provider spike (decision 0008), then Task 3.
+
+### 2026-12-04: Pushed to GitHub; spike setup
+
+- GitHub's own "Initial commit" (Apache 2.0 `LICENSE`, 2-line README) merged with `--allow-unrelated-histories`, keeping the license and our README; `main` pushed. First CI run green (lint, unit, e2e).
+- `cn` checked: shadcn's official package (replaces `clsx` + `tailwind-merge`, provenance attested); kept without a decision record (Mariya).
+- OpenRouter considered for the spike and not used: no realtime voice API, no Azure scoring; providers are called directly.
+- Spike keys documented in `docs/setup/provider-keys.md`; `.env.example` committed (names only); `.env.local` created locally (git-ignored).
