@@ -1,0 +1,161 @@
+# Interview Killer
+
+Voice-first interview practice app (product name in the UI: "Interview Killer"). Mariya practices junior full stack developer interviews and American English by voice with an AI interviewer. Personal tool first, public portfolio project second: build it production ready, able to scale to millions of users.
+
+## Source of truth
+
+Read these before any work. If this file and the spec disagree, the spec wins; flag the conflict.
+
+- Design: `docs/superpowers/specs/2026-12-03-interview-killer-design.md`
+- Roadmap (5 phases): `docs/superpowers/plans/2026-12-03-roadmap.md`
+- Current plan: `docs/superpowers/plans/2026-12-03-phase-1-frontend.md`
+- Decision records: `docs/decisions/NNNN-title.md`
+- Reviews: `docs/reviews/YYYY-MM-DD-<scope>.md`
+- Question content source (private, read only, never copy into this repo): `/Users/mariakindrat/Desktop/resume/cv/interview_guide/*.md`
+
+## Working rules (from the owner)
+
+- Simple, incremental steps. Validate each step before the next. Do not overengineer; no defensive code without a reason.
+- Use the latest stable APIs as of now. Check current docs (context7 or official docs) instead of relying on memory for library APIs.
+- Debugging: reproduce, prove the root cause with evidence, then fix. No workarounds, no guessing. One test at a time.
+- No emojis in code, UI copy, logs or commit messages.
+- npm for this project. Python helper scripts only via `uv run` (never `python3`, never `pip install`).
+- Clear, concise docstrings (TSDoc on exported functions); few comments elsewhere. Short modules, short functions, clear names.
+- README stays concise.
+- Every task: tested, reviewed, and approved by Mariya before the next task starts.
+
+## Tech stack
+
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, shadcn/ui (Radix), Zod 4, dnd-kit, Recharts, `yaml`, Vitest, React Testing Library, Playwright + axe-core, GitHub Actions. Later phases: Clerk, PostgreSQL on Neon, Prisma 7 (pin every Prisma package to `@7`), Vercel Blob (private), Vercel Workflows, Azure AI Speech on an S0 resource (pronunciation scoring in the browser on raw PCM, HD neural TTS), live voice model picked after the provider spike (`gpt-realtime-2.1-mini` or GPT-Live-1.1, decision 0003), Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`) for drill feedback and Claude Opus 5.5 (`claude-opus-5-5`) for mock reports (decision 0002), Sentry, Vercel Hobby.
+
+Do not add a dependency that the plan does not name without asking.
+
+## Commands
+
+Defined in Phase 1 Task 1. Run all four before every commit:
+
+```bash
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+npm test            # Vitest (unit + component)
+npm run e2e         # Playwright (desktop + mobile, fake microphone)
+npm run dev         # local dev server
+```
+
+## Architecture rules
+
+- **UI never calls providers directly.** UI uses `PracticeClient`, `QuestionBankClient` and `SettingsClient` (`src/client/`). Phase 1 uses mock implementations via `ClientsProvider`; later phases swap in server-backed ones. Audio is raw 16 kHz PCM streamed to a scoring session (decision 0010); speech is requested by typed reference, never free text (0006); live calls are created and closed by the server with the REST hangup, no sideband (0009); the browser uploads the mock transcript at the end of a call and that upload starts the report (0007). Only Mariya's mock recordings are stored; drill and repeat audio is replayed in the browser and never stored (0011). Provider interfaces: `SpeechScorer` runs in the browser; `VoiceSynth`, `LiveTransport` and `FeedbackModel` run on the server.
+- **Domain types come from Zod schemas** in `src/domain/schemas.ts` (`z.infer`). One definition for validation and typing. Validate at every boundary (API input, provider output, imports).
+- **Turn logic is pure TypeScript** in `src/engine/` (no React, no browser APIs), driven by `drillReducer` and `repeatReducer`. Unit test them directly.
+- **Feature folders** in `src/features/<feature>/`; files that change together live together. One responsibility per file; split files that pass about 200 lines.
+- **Server Components by default**; add `"use client"` only to components that need state, effects or browser APIs, as low in the tree as possible.
+- **Selection state in the URL** (`/practice?mode=drill&q=<id>`), user preferences in `useSettings` over `SettingsClient` (localStorage in Phase 1, database later).
+- **Scale (spec section 16):** stateless servers, pooled DB connections, indexed and paginated queries, heavy work in background jobs, per-user and global limits in config, ownership checks in every data access function (not only middleware), timeouts and retries on provider calls.
+
+## Code style
+
+- TypeScript `strict`; no `any`, no non-null `!` without a reason; prefer `type` unions over enums.
+- Names: components `PascalCase.tsx`, hooks `use-thing.ts` exporting `useThing`, other modules `kebab-case.ts`, tests mirror source paths under `tests/unit/` with `.test.ts(x)`.
+- React: derive values during render instead of syncing state with effects; stable `key`s (ids, never index); no prop drilling past two levels (use context or composition).
+- Styling: Tailwind utilities and shadcn components; design tokens via CSS variables; no inline style objects except dynamic values (for example the level meter).
+- Errors: show a clear message with a next action (Retry, how to allow the microphone); never swallow errors silently.
+
+## Design and UX rules
+
+- Layout from spec section 10: question tree on the left (drawer on small screens), header with mode tabs, voice, temperament, timer; main practice area.
+- Always show the turn state: Speaking, Your turn, Listening, Scoring, Thinking, Feedback. Announce changes with `aria-live="polite"`.
+- Accessibility target WCAG 2.2 AA: full keyboard use (Space = hold to answer outside text fields), visible focus, labels on every control, color never the only signal (scores also have text), `prefers-reduced-motion` respected, touch targets at least 24x24 px.
+- Copy: American English, short, friendly-professional. Interviewer wording comes from persona and temperament (`kind`, `neutral`, `tough`); scores never change with temperament.
+- Mobile works; desktop is the main target.
+
+## Testing rules
+
+- TDD: write the failing test, see it fail, implement, see it pass.
+- Queries by role and accessible name (`getByRole`) first; `userEvent` for interactions; no testing of implementation details.
+- Mock clients and seeded randomness keep tests deterministic. Fake timers for time limits.
+- Playwright uses Chromium fake media flags (`--use-fake-ui-for-media-stream`, `--use-fake-device-for-media-stream`) and runs desktop and Pixel 7 projects.
+- Each task's tests plus the Review Focus cases in the plan must pass. Accessibility (axe, WCAG 2.0/2.1/2.2 A and AA tags) on every page.
+
+## Privacy and security
+
+- **Never commit private guide content** or anything derived from it. It lives in `private/` (git-ignored) and, from Phase 2, in the database. Only the generic demo set is committed.
+- Secrets only in `.env.local` (git-ignored) and Vercel env; commit `.env.example` with names only. Never print secret values.
+- Browser gets only short-lived tokens. No `NEXT_PUBLIC_` variable may hold a secret. Mark server-only modules with `import "server-only"`.
+
+## Git workflow
+
+- Branch per task: `phase-1/task-<n>-<short-name>`; merge to `main` after approval.
+- Conventional commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`), small and focused, ending with the attribution line given by the session.
+- Commit only after all checks pass. Never commit to `main` directly, never force-push `main`, never push without Mariya's go-ahead.
+- This repo is on an exFAT drive: `git config core.fileMode false`; `._*` and `.DS_Store` are git-ignored.
+
+## Task workflow (every task)
+
+1. Read the task in the current plan, its Interfaces block, the Global Constraints and Review Focus.
+2. Create the task branch.
+3. Implement with TDD in small steps.
+4. Run `npm run lint && npm run typecheck && npm test && npm run e2e`; all green.
+5. Fresh independent review of the diff against the task and spec; fix findings.
+6. Show Mariya what changed and how to see it; wait for approval.
+7. Commit, merge, tick the task's checkboxes in the plan.
+8. Append a short summary to the Progress log at the end of this file.
+
+## Evaluation gates
+
+Mariya requires every step, decision and section to be evaluated thoroughly. Nothing moves forward on an unreviewed result.
+
+| Gate | When | Who reviews | Output |
+|---|---|---|---|
+| 1. Architecture | Before Phase 1 code, and before each new phase's plan is executed | Fresh reviewer on the most capable model, with web research on current provider APIs | `docs/reviews/<date>-architecture-<phase>.md`; decisions recorded; Mariya approves |
+| 2. Decision | Any significant choice (provider, library, data shape, pattern, deviation from the plan) | The main session writes it up; a fresh reviewer checks it if it is costly to reverse | `docs/decisions/NNNN-title.md` (context, options, choice, consequences, status); Mariya approves |
+| 3. Task | End of every task | Spec-compliance review, then code-quality review, by fresh reviewers; the main session re-runs all checks | Findings fixed; summary in the Progress log; Mariya approves |
+| 4. Phase | End of every phase | Whole-phase review on the most capable model, plus Mariya walking through every flow | `docs/reviews/<date>-phase-<n>.md`; Mariya approves before the next phase is planned |
+
+Rules:
+
+- Reviewers get the material to judge (spec, task, diff, decision), never the author's conclusions.
+- A finding is either fixed, or answered with evidence and accepted by Mariya. Nothing is silently dropped.
+- Claims need proof: command output, test results, screenshots, links to current docs.
+- Keep decision records short: one page.
+
+## Subagent management
+
+Use subagents for the task-by-task flow (superpowers:subagent-driven-development) when Mariya chooses it.
+
+- **One implementer at a time.** Never run two subagents that edit the same files. Parallel subagents only for read-only research or independent reviews.
+- **Implementer brief:** the full task text, its Interfaces block, Global Constraints, Review Focus lines for that task, and this file. Nothing else is assumed known.
+- **Reviewer brief:** the task text, the spec section, and the diff. Do not pass the implementer's conclusions; the reviewer forms its own view. Use the most capable model for reviews and the end-of-phase review.
+- **Subagents do not:** commit, push, merge, edit `CLAUDE.md`, change settings or permissions, add unplanned dependencies, or touch `private/`. The main session does those after approval.
+- **Reports:** what changed (files), test results with the command output, open questions, anything skipped. Claims without test output are not accepted.
+- Verify a subagent's claims (run the checks) before presenting results to Mariya.
+
+## Progress log
+
+Append one entry per completed task or section: date, what was done, test status, decisions, open items.
+
+### 2026-12-03: Planning complete
+
+- Design approved: approach C (live mock interview over a realtime voice model plus turn-by-turn scored drills), editable per-user question bank, $40/month spend cap, anyone can sign in to the demo set, production practices for scale (spec section 16).
+- Roadmap with 5 phases and the detailed Phase 1 plan (14 tasks, frontend on mocked services) written and self-reviewed.
+- Project created at `/Volumes/mary_ssd/interview_killer` (exFAT: symlinks work; `core.fileMode false` and `._*` ignore needed).
+- Decided by Mariya: product name "Interview Killer"; execution subagent-driven; every step, decision and section evaluated thoroughly, starting with the architecture.
+- Next: independent architecture review (gate 1), then Phase 1 Task 1.
+
+### 2026-12-04: Architecture gate passed (gate 1)
+
+- Architecture review (`docs/reviews/2026-12-03-architecture-phase-1.md`) found 3 critical issues: cost, live-call control, audio format. Mariya approved all recommendations (D1-D7): Sonnet 5.5 for drill feedback and Opus 5.5 for mock reports; live provider chosen by the spike (gpt-realtime-2.1-mini vs GPT-Live-1.1); Azure HD voices; Azure scoring live in the browser; spike before Task 3.
+- Mariya's cost stance: "the app only for me even though it should be prod ready as it goes to portfolio, so costs are ok." Owner budget $34 default, not a hard ceiling; visitor pool $5, hard (O1).
+- Planning docs reviewed twice more (`2026-12-04-review-a-spec-decisions.md`, `2026-12-04-review-b-phase-1-plan.md`); all findings applied. Owner answers O2 (only mock recordings stored, 30 days; drill answers replayable but not stored), O3 (Azure budget alert only), O4 (every scoring token counts for visitors), O5 (prepaid OpenAI and Anthropic credits and Azure S0 before the spike).
+- Result: spec v5, decisions 0001-0011, roadmap with the spike between Tasks 2 and 3, Phase 1 plan with 17 tasks. The final consistency check (`2026-12-04-final-consistency-check.md`) found contracts matching; its 9 small fixes were applied.
+- Approved by Mariya on 2026-12-04: spec v5 and the 17-task Phase 1 plan.
+- Next: Phase 1 Task 1 (subagent-driven), in a fresh session started in this folder.
+
+
+### 2026-12-04: Phase 1 Task 1 complete (scaffold, tooling, CI)
+
+- Next.js 16.5 (App Router, Turbopack, `cacheComponents` and `partialPrefetching` on as framework defaults), React 19.3, TypeScript 5.9 strict, Tailwind 4.3, shadcn (preset `radix-nova`, neutral, CSS variables), Vitest 5 + RTL, Playwright 1.65 (desktop + Pixel 7, fake media), GitHub Actions CI (lint+typecheck, unit, e2e; actions v7; push on `main` and pull requests).
+- `/` redirects to `/practice`, which renders `PracticeHeading`. `typecheck` is `next typegen && tsc --noEmit` so CI works on a clean checkout. Vitest config is `vitest.config.mts`; `vitest.setup.ts` registers RTL `cleanup` (globals off).
+- Tests: lint, typecheck, 1 unit, 2 e2e green. Review: 1 critical + 4 important findings fixed in one round; re-review clean.
+- Decisions by Mariya: React Compiler removed (it came from a stale local create-next-app preference, not a choice); `radix-nova` kept.
+- Open: TypeScript 7.0.2 is the latest stable; upgrade needs a compatibility check (Next 16.5, typescript-eslint) and a decision record. CI has not run on GitHub yet (nothing pushed).
+- Next: Task 2 (domain schemas and demo question set), then the provider spike.
