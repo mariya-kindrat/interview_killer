@@ -1,0 +1,27 @@
+import type { z } from "zod";
+import type * as s from "./schemas";
+
+export type Temperament = z.infer<typeof s.TemperamentSchema>;
+export type QuestionKind = z.infer<typeof s.QuestionKindSchema>;
+export type Question = z.infer<typeof s.QuestionSchema>;
+export type Topic = z.infer<typeof s.TopicSchema>;
+export type Part = z.infer<typeof s.PartSchema>;
+export type QuestionSet = z.infer<typeof s.QuestionSetSchema>;
+export type Persona = z.infer<typeof s.PersonaSchema>;
+export type LiveTier = z.infer<typeof s.LiveTierSchema>;
+export type WordScore = z.infer<typeof s.WordScoreSchema>;
+export type PronunciationScore = z.infer<typeof s.PronunciationScoreSchema>;
+export type ScoredSpeech = z.infer<typeof s.ScoredSpeechSchema>;
+export type Verdict = z.infer<typeof s.VerdictSchema>;
+export type Feedback = z.infer<typeof s.FeedbackSchema>;
+export type AnswerResult = z.infer<typeof s.AnswerResultSchema>;
+export type RepeatResult = z.infer<typeof s.RepeatResultSchema>;
+export type MockReport = z.infer<typeof s.MockReportSchema>;
+export type MockTranscript = z.infer<typeof s.MockTranscriptSchema>;
+export type BlockReason = z.infer<typeof s.BlockReasonSchema>;
+export type DrillLimits = z.infer<typeof s.DrillLimitsSchema>;
+export type MockLimits = z.infer<typeof s.MockLimitsSchema>;
+export type Limits = z.infer<typeof s.LimitsSchema>;
+export type UserSettings = z.infer<typeof s.UserSettingsSchema>;
+export type SpeakRequest = z.infer<typeof s.SpeakRequestSchema>;
+export type QuestionSetFile = z.infer<typeof s.QuestionSetFileSchema>;
