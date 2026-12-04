@@ -159,3 +159,12 @@ Append one entry per completed task or section: date, what was done, test status
 - Decisions by Mariya: React Compiler removed (it came from a stale local create-next-app preference, not a choice); `radix-nova` kept.
 - Open: TypeScript 7.0.2 is the latest stable; upgrade needs a compatibility check (Next 16.5, typescript-eslint) and a decision record. CI has not run on GitHub yet (nothing pushed).
 - Next: Task 2 (domain schemas and demo question set), then the provider spike.
+
+### 2026-12-04: Phase 1 Task 2 complete (domain schemas and demo set)
+
+- `src/domain/schemas.ts` (all Task 2 Zod 4 schemas, `VerdictSchema`, `DEFAULT_SETTINGS`), `types.ts` (`z.infer` exports), `voices.ts` (4 voices), `src/client/mock/demo-set.ts` (2 parts, 4 topics, 16 questions; first-person sample answers about a fictional recipe planner). Zod 4.6.7 added.
+- Boundaries tightened beyond the plan: non-negative numbers, non-empty ids and keys, `version` starts at 1, datetimes via `z.iso.datetime()` (UTC `Z` only; servers must send `toISOString()`).
+- Tests: lint, typecheck, 19 unit, 2 e2e green. Review: 1 important finding (demo answers worded close to the private guide), fixed in two rounds; final n-gram check against the guide clean. Stray `sed -i -E` backup removed: use `sed -i ''` on macOS.
+- Decisions by Mariya: keep `schemas.ts` as one file (270 lines, plan names one file); commit Next's generated `AGENTS.md`. Remote `origin` set to github.com/mariya-kindrat/interview_killer (not pushed).
+- Open: `cn` npm dependency from Task 1 (investigate next); optional: closure reference answer could state the definition first for Phase 3 feedback.
+- Next: provider spike (decision 0008), then Task 3.

@@ -161,13 +161,13 @@ tests/
   - `VOICES: { id: string; label: string; gender: "female"|"male" }[]` (4 entries; provider voices are mapped in server config in Phase 3)
   - `demoSet: QuestionSet` (2 parts, 4 topics, about 16 questions: JavaScript, React, behavioral, project-story; generic content, ids stable)
 
-- [ ] **Step 1: Write failing tests:** `demoSet parses with QuestionSetSchema`; `PronunciationScoreSchema rejects accuracy 101`; `PronunciationScoreSchema accepts completeness and prosody null`; `WordScoreSchema accepts every Azure error type`; `FeedbackSchema accepts sentenceToRepeat null`; `MockReportSchema accepts a pending report without a body`; `MockReportSchema rejects a failed report without a reason`; `MockTranscriptSchema accepts captions and scored utterances`; `LimitsSchema accepts a visitor blocked for mock but not for drill`; `DEFAULT_SETTINGS parses with UserSettingsSchema and uses the first voice`; `SpeakRequestSchema rejects free text`; `every demo question key is unique`; `demo set reshaped to the file shape parses with QuestionSetFileSchema` (map parts > topics > questions to `{ key, prompt, referenceAnswer, keyPoints, kind }` in the test; the reusable converter comes in Task 5).
-- [ ] **Step 2:** Run `npm test -- schemas`. Expected: FAIL (module missing).
-- [ ] **Step 3:** Implement the schemas, `DEFAULT_SETTINGS`, `VOICES` and `demoSet`.
-- [ ] **Step 4:** Run `npm test -- schemas`. Expected: PASS.
-- [ ] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
-- [ ] **Step 6: Commit** `feat: add domain schemas and demo question set`.
-- [ ] **Step 7: Review gate.**
+- [x] **Step 1: Write failing tests:** `demoSet parses with QuestionSetSchema`; `PronunciationScoreSchema rejects accuracy 101`; `PronunciationScoreSchema accepts completeness and prosody null`; `WordScoreSchema accepts every Azure error type`; `FeedbackSchema accepts sentenceToRepeat null`; `MockReportSchema accepts a pending report without a body`; `MockReportSchema rejects a failed report without a reason`; `MockTranscriptSchema accepts captions and scored utterances`; `LimitsSchema accepts a visitor blocked for mock but not for drill`; `DEFAULT_SETTINGS parses with UserSettingsSchema and uses the first voice`; `SpeakRequestSchema rejects free text`; `every demo question key is unique`; `demo set reshaped to the file shape parses with QuestionSetFileSchema` (map parts > topics > questions to `{ key, prompt, referenceAnswer, keyPoints, kind }` in the test; the reusable converter comes in Task 5).
+- [x] **Step 2:** Run `npm test -- schemas`. Expected: FAIL (module missing).
+- [x] **Step 3:** Implement the schemas, `DEFAULT_SETTINGS`, `VOICES` and `demoSet`.
+- [x] **Step 4:** Run `npm test -- schemas`. Expected: PASS.
+- [x] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
+- [x] **Step 6: Commit** `feat: add domain schemas and demo question set`.
+- [x] **Step 7: Review gate.**
 
 ### Provider spike (decision 0008)
 
