@@ -185,3 +185,10 @@ Append one entry per completed task or section: date, what was done, test status
 - Claude feedback (item 5): `FeedbackSchema` works as a structured output on Sonnet 5.5 (7.9 s, $0.011) and Opus 5.5 (10.6 s, $0.028); Opus added to the Phase 3 eval, wpm computed in code, streaming planned (0002).
 - Spec v5.1, roadmap Phase 4 and 0009 updated with the results.
 - Open: `src/domain/voices.ts` to the new shortlist; check the Phase 1 plan interfaces against the spike results before Task 3; live tier mapping before Phase 4.
+
+### 2026-12-07: Spike follow-ups
+
+- `src/domain/voices.ts` now offers the spike shortlist (Ava, Aria, Andrew, Steffan; Ava first, default unchanged); 2 new unit tests.
+- Phase 1 plan checked against the spike results (Tasks 4, 7, 12): no type changes needed. Added: `ScoringSession.stop()` times out instead of hanging; how the real GPT-Live call fills captions, status, speaking and end reason; the confirmed microphone constraints.
+- Kept as planned: `downsampleTo16k` (the spike resampled with a 16 kHz `AudioContext`, tested in Chrome only); `submitTurn` returns the whole `Feedback` (streaming the spoken summary first is a Phase 3 interface change, decided after the eval, 0002).
+- Next: Task 3 (interview engine).
