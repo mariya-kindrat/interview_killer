@@ -206,17 +206,17 @@ Moved before the clients so the mock practice client (Task 4) and, from Phase 3,
   - `RepeatEvent` = `{ type: "RECORD"; attemptId: string } | { type: "RECORDED"; wav: Blob } | { type: "TOO_SHORT" } | { type: "SCORED"; speech: ScoredSpeech } | { type: "RESULT"; result: RepeatResult } | { type: "FAILED"; message: string } | { type: "RETRY" } | { type: "BLOCKED"; reason: BlockReason; resetsAt: string | null }`
   - `initialRepeatState: RepeatState` (`{ status: "ready", attempts: [] }`); `repeatReducer(state: RepeatState, event: RepeatEvent): RepeatState` (`RESULT` appends the attempt and goes to `passed` when `result.passed`, else `ready`; invalid events return the same state). Closing the repeat panel is a UI action (unmount); there is no Stop event.
 
-- [ ] **Step 1: Write failing tests.**
+- [x] **Step 1: Write failing tests.**
   - Plans: `topic plan excludes archived questions`; `topic plan with shuffle and seeded random is deterministic`; `plannedQuestionCount is 5 for 20 minutes and 1 for 3 minutes`.
   - Repeat rule: `isRepeatPassed false at 84, true at 85 with no word errors, false at 90 with one mispronunciation, true at 85 with only a monotone word`.
   - Drill machine: `idle -ASK-> asking -ASKED-> ready -RECORD-> recording -RECORDED-> scoring -SCORED-> thinking -FEEDBACK-> feedback, and feedback keeps the wav`; `asking -SPEAK_FAILED-> ready`; `ready -BLOCKED-> blocked with reason and resetsAt, and RECORD is ignored`; `BLOCKED during thinking goes to blocked and RETRY is ignored`; `recording -TOO_SHORT-> ready with notice too-short, and the next RECORD clears it`; `FAILED in scoring -> error stage scoring keeps wav`; `FAILED in thinking -> error stage feedback keeps speech and wav`; `RETRY from a scoring error -> scoring with the same wav and attemptId`; `RETRY from a feedback error -> thinking with the same speech and attemptId`; `feedback -AGAIN-> ready`; `RESET from feedback and from error -> idle`; `RECORD in feedback is ignored`.
   - Repeat machine: `ready -RECORD-> recording -RECORDED-> scoring -SCORED-> saving -RESULT (not passed)-> ready with one attempt that keeps its wav`; `RESULT with passed -> passed, and RECORD is then ignored`; `recording -TOO_SHORT-> ready with notice too-short and no attempt added`; `FAILED in scoring -> error stage scoring; RETRY -> scoring with the same wav and attemptId`; `FAILED in saving -> error stage saving keeps speech; RETRY -> saving with the same speech`; `BLOCKED from scoring -> blocked, attempts kept, RETRY ignored`.
-- [ ] **Step 2:** Run `npm test -- engine`. Expected: FAIL (modules missing).
-- [ ] **Step 3:** Implement the four modules.
-- [ ] **Step 4:** Run `npm test -- engine`. Expected: PASS.
-- [ ] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
-- [ ] **Step 6: Commit** `feat: add interview engine (topic plan, repeat rule, drill and repeat machines)`.
-- [ ] **Step 7: Review gate.**
+- [x] **Step 2:** Run `npm test -- engine`. Expected: FAIL (modules missing).
+- [x] **Step 3:** Implement the four modules.
+- [x] **Step 4:** Run `npm test -- engine`. Expected: PASS.
+- [x] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
+- [x] **Step 6: Commit** `feat: add interview engine (topic plan, repeat rule, drill and repeat machines)`.
+- [x] **Step 7: Review gate.**
 
 ### Task 4: Practice client interface and mock practice client
 

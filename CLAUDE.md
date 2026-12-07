@@ -192,3 +192,10 @@ Append one entry per completed task or section: date, what was done, test status
 - Phase 1 plan checked against the spike results (Tasks 4, 7, 12): no type changes needed. Added: `ScoringSession.stop()` times out instead of hanging; how the real GPT-Live call fills captions, status, speaking and end reason; the confirmed microphone constraints.
 - Kept as planned: `downsampleTo16k` (the spike resampled with a 16 kHz `AudioContext`, tested in Chrome only); `submitTurn` returns the whole `Feedback` (streaming the spoken summary first is a Phase 3 interface change, decided after the eval, 0002).
 - Next: Task 3 (interview engine).
+
+### 2026-12-07: Phase 1 Task 3 complete (interview engine)
+
+- `src/engine/`: `buildTopicPlan` (non-archived, by position or seeded shuffle), `plannedQuestionCount` (4 minutes per question), `isRepeatPassed` (accuracy >= 85, no mispronunciation, omission or insertion), `drillReducer` and `repeatReducer` (pure, invalid events return the same state).
+- Rulings beyond the plan: FAILED only where a stage exists; repeat BLOCKED from every state but `passed`; RECORD only from `ready`; FEEDBACK and RESULT ignored unless their `attemptId` matches the current attempt (late results from an earlier attempt are dropped).
+- Tests: lint, typecheck, 47 unit (26 engine), 2 e2e green. Review approved; 4 minor findings fixed in one round; re-review approved.
+- Next: Task 4 (practice client interface and mock practice client).
