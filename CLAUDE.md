@@ -207,3 +207,12 @@ Append one entry per completed task or section: date, what was done, test status
 - Tests: lint, typecheck, 78 unit, 2 e2e green. Review: 3 important findings fixed in one round (plus 2 minors); re-review approved.
 - Open for Phase 3: `submitTurn`/`submitRepeat` send no answer duration, while the spec stores `Attempt.duration`; decide with the server API. Other minor notes are in the SDD ledger for the end-of-phase review.
 - Next: Task 5 (bank and settings clients, YAML format, client providers).
+
+### 2026-12-07: Phase 1 Task 5 complete (bank and settings clients, YAML, providers)
+
+- `QuestionBankClient` (+ `HasHistoryError`) with an in-memory mock (import logic in `mock-bank-import.ts`), `SettingsClient` over localStorage `ik:settings` (validated, falls back to `DEFAULT_SETTINGS`), `src/domain/question-set-file.ts` (to/from YAML, path-named errors, duplicate keys rejected), `ClientsProvider`/`useClients` and `MockClientsProvider` in the root layout. `yaml` 2.9.1 added.
+- Rulings: import matches parts and topics by title, questions by key; missing items archived; version bumps only on real change (export-then-import is a no-op); saving a question under another topic moves it; archiving a part or topic hides its descendants.
+- Fix to Task 4 files: the mock store and practice client read the clock lazily, because `cacheComponents` prerenders Client Components and a render-time clock read is a build error.
+- Tests: lint, typecheck, 100 unit, 2 e2e green. Review: 1 important finding (duplicate keys) and 9 minors fixed in one round; re-review approved.
+- Notes for later tasks: Task 6 reads settings in the browser only; Task 16: drills speak prompts from the static demo set, so bank edits are not spoken yet.
+- Next: Task 6 (app shell, persona picker, question tree, error pages).

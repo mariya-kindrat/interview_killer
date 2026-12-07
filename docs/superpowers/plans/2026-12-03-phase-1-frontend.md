@@ -298,14 +298,14 @@ Mock behavior (this task):
 
 Mock behavior (this task): question bank data stays in memory; `saveQuestion` on an existing id bumps `version`; `deleteItem` throws `HasHistoryError` when `store.hasAttempts` is true for the question or any question under the part or topic; `importYaml` matches questions by `key` (an existing key updates prompt, answer, key points and kind and bumps the version; a new key adds a question; questions missing from the file are archived, never deleted); `exportYaml` uses `toQuestionSetFile` and `stringifyQuestionSetFile`.
 
-- [ ] **Step 1:** Run `npm install yaml`.
-- [ ] **Step 2: Write failing tests:** `toQuestionSetFile of the demo set parses with QuestionSetFileSchema`; `parseQuestionSetYaml reports the path of an invalid field`; `saveQuestion on an existing question bumps version`; `deleteItem question with history throws HasHistoryError`; `deleteItem topic containing a question with history throws HasHistoryError`; `exportYaml then importYaml round-trips the set`; `importYaml with a changed prompt keeps the question id and bumps its version`; `reorder sets positions to the given order`; `local settings get with empty storage returns DEFAULT_SETTINGS`; `local settings save then get returns the same settings`; `MockClientsProvider gives useClients the mock clients`; `useClients outside the provider throws`.
-- [ ] **Step 3:** Run `npm test -- client question-set-file`. Expected: FAIL.
-- [ ] **Step 4:** Implement the interfaces, mocks, YAML helpers and providers. Render `<MockClientsProvider>` in `src/app/layout.tsx`.
-- [ ] **Step 5:** Run `npm test -- client question-set-file`. Expected: PASS.
-- [ ] **Step 6:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS (the smoke e2e proves the provider renders without a server error).
-- [ ] **Step 7: Commit** `feat: add bank and settings clients, YAML file format and mock client providers`.
-- [ ] **Step 8: Review gate.**
+- [x] **Step 1:** Run `npm install yaml`.
+- [x] **Step 2: Write failing tests:** `toQuestionSetFile of the demo set parses with QuestionSetFileSchema`; `parseQuestionSetYaml reports the path of an invalid field`; `saveQuestion on an existing question bumps version`; `deleteItem question with history throws HasHistoryError`; `deleteItem topic containing a question with history throws HasHistoryError`; `exportYaml then importYaml round-trips the set`; `importYaml with a changed prompt keeps the question id and bumps its version`; `reorder sets positions to the given order`; `local settings get with empty storage returns DEFAULT_SETTINGS`; `local settings save then get returns the same settings`; `MockClientsProvider gives useClients the mock clients`; `useClients outside the provider throws`.
+- [x] **Step 3:** Run `npm test -- client question-set-file`. Expected: FAIL.
+- [x] **Step 4:** Implement the interfaces, mocks, YAML helpers and providers. Render `<MockClientsProvider>` in `src/app/layout.tsx`.
+- [x] **Step 5:** Run `npm test -- client question-set-file`. Expected: PASS.
+- [x] **Step 6:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS (the smoke e2e proves the provider renders without a server error).
+- [x] **Step 7: Commit** `feat: add bank and settings clients, YAML file format and mock client providers`.
+- [x] **Step 8: Review gate.**
 
 ### Task 6: App shell, persona picker, question tree and error pages
 
