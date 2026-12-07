@@ -270,13 +270,13 @@ Mock behavior (this task):
 - `listReports`, `getProgress`, `getQuestionStats` and `listAttempts` read the store; lists page by `pageSize` (default 10) with an opaque `nextCursor`.
 - `startMockCall`, `submitMockTranscript`, `getMockReport` and `retryMockReport` throw `new Error("Not implemented until Task 12")` (Task 13 for the last two) so the interface type-checks.
 
-- [ ] **Step 1: Write failing tests:** `startSession returns a session id`; `beginScoring then stop resolves a ScoredSpeech that parses`; `unscripted scoring returns completeness null`; `submitTurn resolves Feedback that parses`; `submitTurn twice with the same attemptId returns the same feedback`; `fail-scoring rejects stop but scoreRecording succeeds`; `fail-feedback rejects only the first submitTurn`; `submitRepeat passes on the third attempt, and passed equals isRepeatPassed of its score`; `getLimits in daily-quota blocks drill and mock with a reset time`; `getLimits in visitor offers only 3 minutes and standard`; `getLimits in mock-quota blocks mock but not drill and offers no minutes`; `visitor drill.scoringLeftToday drops by one for an answer and by one for a repeat attempt`; `beginScoring with no scoring left throws LimitReachedError with reason daily-quota`; `blocked-mid-turn submitTurn throws LimitReachedError`; `speak play resolves without speechSynthesis` (fake timers, `speechSynthesis` undefined); `speak resolves for every SpeakRequest kind`; `getQuestionStats reflects a submitted turn`; `listAttempts pages with nextCursor`; `listReports pages`; `the seeded store has one pending report`.
-- [ ] **Step 2:** Run `npm test -- client`. Expected: FAIL (modules missing).
-- [ ] **Step 3:** Implement the interface, `LimitReachedError`, the store, results, scenario reader and mock client.
-- [ ] **Step 4:** Run `npm test -- client`. Expected: PASS.
-- [ ] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
-- [ ] **Step 6: Commit** `feat: add practice client interface and mock practice client`.
-- [ ] **Step 7: Review gate.**
+- [x] **Step 1: Write failing tests:** `startSession returns a session id`; `beginScoring then stop resolves a ScoredSpeech that parses`; `unscripted scoring returns completeness null`; `submitTurn resolves Feedback that parses`; `submitTurn twice with the same attemptId returns the same feedback`; `fail-scoring rejects stop but scoreRecording succeeds`; `fail-feedback rejects only the first submitTurn`; `submitRepeat passes on the third attempt, and passed equals isRepeatPassed of its score`; `getLimits in daily-quota blocks drill and mock with a reset time`; `getLimits in visitor offers only 3 minutes and standard`; `getLimits in mock-quota blocks mock but not drill and offers no minutes`; `visitor drill.scoringLeftToday drops by one for an answer and by one for a repeat attempt`; `beginScoring with no scoring left throws LimitReachedError with reason daily-quota`; `blocked-mid-turn submitTurn throws LimitReachedError`; `speak play resolves without speechSynthesis` (fake timers, `speechSynthesis` undefined); `speak resolves for every SpeakRequest kind`; `getQuestionStats reflects a submitted turn`; `listAttempts pages with nextCursor`; `listReports pages`; `the seeded store has one pending report`.
+- [x] **Step 2:** Run `npm test -- client`. Expected: FAIL (modules missing).
+- [x] **Step 3:** Implement the interface, `LimitReachedError`, the store, results, scenario reader and mock client.
+- [x] **Step 4:** Run `npm test -- client`. Expected: PASS.
+- [x] **Step 5:** Run `npm run lint && npm run typecheck && npm test && npm run e2e`. Expected: all PASS.
+- [x] **Step 6: Commit** `feat: add practice client interface and mock practice client`.
+- [x] **Step 7: Review gate.**
 
 ### Task 5: Bank and settings clients, YAML format and client providers
 

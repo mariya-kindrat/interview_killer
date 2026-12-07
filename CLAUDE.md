@@ -199,3 +199,11 @@ Append one entry per completed task or section: date, what was done, test status
 - Rulings beyond the plan: FAILED only where a stage exists; repeat BLOCKED from every state but `passed`; RECORD only from `ready`; FEEDBACK and RESULT ignored unless their `attemptId` matches the current attempt (late results from an earlier attempt are dropped).
 - Tests: lint, typecheck, 47 unit (26 engine), 2 e2e green. Review approved; 4 minor findings fixed in one round; re-review approved.
 - Next: Task 4 (practice client interface and mock practice client).
+
+### 2026-12-07: Phase 1 Task 4 complete (practice client and mock)
+
+- `src/client/practice-client.ts` (`PracticeClient`, `LimitReachedError`, call and scoring types); `src/client/mock/` (mock client, scenarios via localStorage `ik:mock-scenario`, shared `MockStore` with seeded attempts and reports, deterministic results); `src/audio/pcm.ts` (`PcmSink`).
+- Rulings: daily-quota, spend-cap and demo-budget block drill and mock and make paid calls throw `LimitReachedError`; spend-cap is the owner's (role owner); mock-quota is visitor-only; a visitor at 0 scoring is blocked up front while the last answer's feedback still arrives; question stats count answers only (repeats listed with verdict null); `ScoringSession.stop()` timeout is a real-client contract, documented only.
+- Tests: lint, typecheck, 78 unit, 2 e2e green. Review: 3 important findings fixed in one round (plus 2 minors); re-review approved.
+- Open for Phase 3: `submitTurn`/`submitRepeat` send no answer duration, while the spec stores `Attempt.duration`; decide with the server API. Other minor notes are in the SDD ledger for the end-of-phase review.
+- Next: Task 5 (bank and settings clients, YAML format, client providers).
