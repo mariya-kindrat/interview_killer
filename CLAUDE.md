@@ -26,7 +26,7 @@ Read these before any work. If this file and the spec disagree, the spec wins; f
 
 ## Tech stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, shadcn/ui (Radix), Zod 4, dnd-kit, Recharts, `yaml`, Vitest, React Testing Library, Playwright + axe-core, GitHub Actions. Later phases: Clerk, PostgreSQL on Neon, Prisma 7 (pin every Prisma package to `@7`), Vercel Blob (private), Vercel Workflows, Azure AI Speech on an S0 resource (pronunciation scoring in the browser on raw PCM, HD neural TTS), live voice model picked after the provider spike (`gpt-realtime-2.1-mini` or GPT-Live-1.1, decision 0003), Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`) for drill feedback and Claude Opus 5.5 (`claude-opus-5-5`) for mock reports (decision 0002), Sentry, Vercel Hobby.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, shadcn/ui (Radix), Zod 4, dnd-kit, Recharts, `yaml`, Vitest, React Testing Library, Playwright + axe-core, GitHub Actions. Later phases: Clerk, PostgreSQL on Neon, Prisma 7 (pin every Prisma package to `@7`), Vercel Blob (private), Vercel Workflows, Azure AI Speech on an S0 resource (pronunciation scoring in the browser on raw PCM, HD neural TTS), GPT-Live-1.1 (`gpt-live-1.1`) for the live mock interview (decision 0003), Anthropic Claude Sonnet 5.5 (`claude-sonnet-5-5`) for drill feedback and Claude Opus 5.5 (`claude-opus-5-5`) for mock reports (decision 0002), Sentry, Vercel Hobby.
 
 Do not add a dependency that the plan does not name without asking.
 
@@ -175,3 +175,13 @@ Append one entry per completed task or section: date, what was done, test status
 - `cn` checked: shadcn's official package (replaces `clsx` + `tailwind-merge`, provenance attested); kept without a decision record (Mariya).
 - OpenRouter considered for the spike and not used: no realtime voice API, no Azure scoring; providers are called directly.
 - Spike keys documented in `docs/setup/provider-keys.md`; `.env.example` committed (names only); `.env.local` created locally (git-ignored).
+
+### 2026-12-07: Provider spike complete (decision 0008)
+
+- Ran on the throwaway branch `spike/providers` (not merged); results in `docs/reviews/2026-12-05-provider-spike.md`, brought to `main` as docs only.
+- Azure scoring in the browser on AudioWorklet PCM confirmed (item 1). Server-created live calls with REST hangup confirmed for both providers (item 2); 0009 holds with GPT-Live's `/v1/live/sessions` endpoints.
+- Listening test (item 3): GPT-Live-1.1 picked for the mock interview (0003). Neither model cuts off rambling answers, so the UI does not promise interruptions.
+- Azure HD voices (item 4): shortlist Andrew, Ava3, Aria, Steffan; SSML pacing inaudible, temperament from wording only (0006).
+- Claude feedback (item 5): `FeedbackSchema` works as a structured output on Sonnet 5.5 (7.9 s, $0.011) and Opus 5.5 (10.6 s, $0.028); Opus added to the Phase 3 eval, wpm computed in code, streaming planned (0002).
+- Spec v5.1, roadmap Phase 4 and 0009 updated with the results.
+- Open: `src/domain/voices.ts` to the new shortlist; check the Phase 1 plan interfaces against the spike results before Task 3; live tier mapping before Phase 4.
