@@ -78,7 +78,16 @@ export function createMockPracticeClient(opts: MockPracticeOptions = {}): Practi
   const store = opts.store ?? createMockStore();
   const feedbackByAttempt = new Map<string, Feedback>();
   const scriptedAttempts = new Map<string, number>();
-  let scoringLeft = limitsFor(scenario, new Date()).drill.scoringLeftToday;
+  let scoringLeft: number | null = null;
+  let scoringLoaded = false;
+  /** Read on first use: the provider creates this client during prerender, where the clock is not allowed. */
+  const left = () => {
+    if (!scoringLoaded) {
+      scoringLeft = limitsFor(scenario, new Date()).drill.scoringLeftToday;
+      scoringLoaded = true;
+    }
+    return scoringLeft;
+  };
   let failFeedbackPending = scenario === "fail-feedback";
 
   const quotaError = () => new LimitReachedError("daily-quota", nextUtcMidnight(new Date()));
@@ -90,9 +99,10 @@ export function createMockPracticeClient(opts: MockPracticeOptions = {}): Practi
 
   function takeScoringToken() {
     assertDrillOpen();
-    if (scoringLeft === null) return;
-    if (scoringLeft === 0) throw quotaError();
-    scoringLeft -= 1;
+    const remaining = left();
+    if (remaining === null) return;
+    if (remaining === 0) throw quotaError();
+    scoringLeft = remaining - 1;
   }
 
   function score(mode: ScoringMode, durationSec: number) {
@@ -106,9 +116,10 @@ export function createMockPracticeClient(opts: MockPracticeOptions = {}): Practi
     async getLimits() {
       const limits = limitsFor(scenario, new Date());
       if (limits.drill.scoringLeftToday === null) return limits;
-      const exhausted = scoringLeft === 0 && !limits.drill.blocked;
+      const remaining = left();
+      const exhausted = remaining === 0 && !limits.drill.blocked;
       const blocked = exhausted ? { blocked: "daily-quota" as const, resetsAt: nextUtcMidnight(new Date()) } : {};
-      return { ...limits, drill: { ...limits.drill, scoringLeftToday: scoringLeft, ...blocked } };
+      return { ...limits, drill: { ...limits.drill, scoringLeftToday: remaining, ...blocked } };
     },
     startSession: async () => ({ sessionId: crypto.randomUUID() }),
     async speak(req) {

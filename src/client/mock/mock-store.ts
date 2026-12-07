@@ -79,23 +79,44 @@ function seedReady(): [MockReport, ReportMeta] {
   return [report, { startedAt, durationSec: 600 }];
 }
 
-/** Two reports: one ready and one pending; attempts for three demo questions. */
-export function createMockStore(): MockStore {
-  const attempts = seedAttempts();
+interface SeedState {
+  attempts: StoredAttempt[];
+  reports: Map<string, MockReport>;
+  reportMeta: Map<string, ReportMeta>;
+}
+
+function seedState(): SeedState {
   const [ready, readyMeta] = seedReady();
-  const pendingMeta = { startedAt: daysAgo(0), durationSec: 300 };
   return {
-    addAttempt: (a) => void attempts.push(a),
-    attemptsFor: (id) => attempts.filter((a) => a.questionId === id),
-    hasAttempts: (id) => attempts.some((a) => a.questionId === id),
-    allAttempts: () => [...attempts],
+    attempts: seedAttempts(),
     reports: new Map<string, MockReport>([
       [ready.sessionId, ready],
       ["seed-report-pending", { status: "pending", sessionId: "seed-report-pending" }],
     ]),
     reportMeta: new Map([
       [ready.sessionId, readyMeta],
-      ["seed-report-pending", pendingMeta],
+      ["seed-report-pending", { startedAt: daysAgo(0), durationSec: 300 }],
     ]),
+  };
+}
+
+/**
+ * Two reports: one ready and one pending; attempts for three demo questions.
+ * Seeded on first access, because the provider creates the store during prerender, where the clock is not allowed.
+ */
+export function createMockStore(): MockStore {
+  let state: SeedState | undefined;
+  const data = () => (state ??= seedState());
+  return {
+    addAttempt: (a) => void data().attempts.push(a),
+    attemptsFor: (id) => data().attempts.filter((a) => a.questionId === id),
+    hasAttempts: (id) => data().attempts.some((a) => a.questionId === id),
+    allAttempts: () => [...data().attempts],
+    get reports() {
+      return data().reports;
+    },
+    get reportMeta() {
+      return data().reportMeta;
+    },
   };
 }
