@@ -1,6 +1,6 @@
 # 0009: Server-controlled live calls
 
-Status: Accepted via review approval (2026-12-04, Mariya). Updated 2026-12-04 (Mariya): calls close with the REST hangup, no sideband in v1; the transcript upload starts the report; reservation includes the grace period (Review A R3, R4, R11, R14, R15).
+Status: Accepted via review approval (2026-12-04, Mariya). Updated 2026-12-04 (Mariya): calls close with the REST hangup, no sideband in v1; the transcript upload starts the report; reservation includes the grace period (Review A R3, R4, R11, R14, R15). Updated 2026-12-07 (Mariya): GPT-Live endpoints confirmed by the spike.
 
 ## Context
 
@@ -21,7 +21,7 @@ The spec gave the browser a short-lived client secret and timed the call in the 
 - "End call" posts to `/api/realtime/calls/[id]/end`; the server hangs up the same way (404 = already ended) and records the end reason. It does not start the report: `POST /api/mock/[id]/transcript` does (0007).
 - No sideband in v1: the server does not watch the call. One moving part less.
 - The browser timer shows `endsAt` from the server; the call screen ends on the server's close (`ended`, reason `time-up` | `user-ended` | `server-ended` | `error`).
-- If GPT-Live is picked (0003), this record is revised from the spike results (its session create and close may not use an SDP exchange).
+- GPT-Live-1.1 was picked (0003). The spike confirmed the same shape with its endpoints: create with JSON `POST /v1/live/sessions` carrying the SDP offer (`session.id` and the SDP answer in the response body), close with `POST /v1/live/sessions/{id}/hangup` (`200`; `404` when repeated, so 404 still means "already ended"). The browser receives no `session.closed` after a server hangup; it ends the call screen when the data channel closes.
 
 ## Consequences
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-03
 Owner: Mariya Kindrat
-Status: v5 (2026-12-04). Approved by Mariya on 2026-12-04, together with the 17-task Phase 1 plan.
+Status: v5 (2026-12-04). Approved by Mariya on 2026-12-04, together with the 17-task Phase 1 plan. v5.1 (2026-12-07): provider spike results applied (`docs/reviews/2026-12-05-provider-spike.md`; decisions 0002, 0003, 0006, 0009).
 
 v4 applied the architecture review `docs/reviews/2026-12-03-architecture-phase-1.md`. v5 applies Review A (`docs/reviews/2026-12-04-review-a-spec-decisions.md`), Mariya's answers O1-O5, the spec-level contracts from Review B (`docs/reviews/2026-12-04-review-b-phase-1-plan.md`), and decision records 0001-0011 in `docs/decisions/`.
 
@@ -117,10 +117,12 @@ Providers (each behind a small interface)
                    (`recognizeOnceAsync`, miscue on) for repeats (adds completeness,
                    miscues; continuous mode has no miscue); en-US word, syllable and
                    phoneme detail
-  - VoiceSynth     Azure HD neural voices; temperament through wording and SSML pacing (0006)
-  - LiveTransport  gpt-realtime-2.1-mini or GPT-Live-1.1, picked after the spike (0003);
-                   neutral tiers `standard` | `premium`; startCall / endCall on the server
-                   (close = `POST /v1/realtime/calls/{call_id}/hangup`; no sideband in v1)
+  - VoiceSynth     Azure HD neural voices (shortlist in 0006), streamed; temperament through
+                   wording only, no SSML pacing (0006)
+  - LiveTransport  GPT-Live-1.1 (`gpt-live-1.1`, 0003); neutral tiers `standard` | `premium`
+                   (mapping open until Phase 4); startCall / endCall on the server
+                   (create = JSON `POST /v1/live/sessions` with the SDP offer;
+                   close = `POST /v1/live/sessions/{id}/hangup`; no sideband in v1)
   - FeedbackModel  Claude Sonnet 5.5 (`claude-sonnet-5-5`) for drill feedback, Claude Opus 5.5
                    (`claude-opus-5-5`) for mock reports (0002); structured outputs
                    (`output_config.format`, Zod), explicit effort, refusal fallbacks
@@ -134,7 +136,7 @@ Providers (each behind a small interface)
 
 **Tone and delivery:** judged from the transcript plus Azure's fluency, prosody and break data. In mock mode the live model also hears tone and reacts during the call; the report combines both.
 
-**Interruptions:** only in mock mode. Half-duplex models do not cut her off by themselves; a tough interviewer's interruption needs app logic or a full-duplex model. The UI promises it only after the spike confirms it. In drill/topic mode the tough persona comments on long answers after the turn; the answer time limit stops capture.
+**Interruptions:** only in mock mode. The spike showed that neither candidate model cuts off a rambling answer (GPT-Live is full duplex but only backchannels), so the UI does not promise interruptions; she can still barge in on the interviewer. In drill/topic mode the tough persona comments on long answers after the turn; the answer time limit stops capture.
 
 **Claude calls:** untrusted text (question, reference answer, her transcript) is delimited user content, never the system prompt. No forced `tool_choice` (400 on these models); thinking stays adaptive and effort is set per route. Every response checks `stop_reason`; server-side fallbacks (`fallbacks: "default"`) handle refusals. Output is validated with Zod and never shown to another user.
 
@@ -182,8 +184,8 @@ Question sets belong to users. Mariya's guide becomes her private set; the demo 
 - **Temperament:**
   - `kind`: encouraging, slower, gives hints, praises what was right.
   - `neutral`: professional and brief.
-  - `tough`: short, skeptical, presses with follow-ups, minimal praise; in mock mode may interrupt rambling answers (if the provider supports it, see 7).
-- Implemented through the instructions given to Claude and the live model, plus SSML pacing (rate, pauses) for Azure voices. No speaking styles. Scores never depend on temperament.
+  - `tough`: short, skeptical, presses with follow-ups, minimal praise; in mock mode it does not interrupt rambling answers (no model does it reliably, see 7).
+- Implemented through the instructions given to Claude and the live model. No speaking styles, no SSML pacing (tested in the spike and inaudible, 0006). Scores never depend on temperament.
 
 ## 9. Flows
 
@@ -268,7 +270,7 @@ Question sets belong to users. Mariya's guide becomes her private set; the demo 
 - Recordings (0011, O2): only her mock recordings are stored, compressed, 30 days with automatic deletion; drill and repeat answers replay in the browser only; question audio cached on first play; visitor recordings never stored.
 - Before the spike she buys prepaid OpenAI and Anthropic credits and creates an S0 Azure Speech resource (O5).
 - Claude Sonnet 5.5 for drill feedback, Opus 5.5 for mock reports; Haiku 5.5 evaluated later (0002).
-- Live provider picked after a listening test of gpt-realtime-2.1-mini vs GPT-Live-1.1 (0003).
+- Live provider GPT-Live-1.1, picked after a listening test against gpt-realtime-2.1-mini (0003).
 - Mock pronunciation scored live in the browser; the end-of-call transcript upload starts the report (0007).
 - Accepted via review approval: server-controlled live calls with a Workflow deadline and REST hangup, no sideband (0009); raw PCM capture and streaming scoring (0010).
 - Questions and topics editable over time; productive for daily personal use.
